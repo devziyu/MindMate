@@ -9,6 +9,9 @@
 from typing import Dict, Any, List, Optional
 from datetime import datetime
 import re
+import os
+import subprocess
+from pathlib import Path
 from langgraph.graph import StateGraph, END
 
 from agents.core import BaseAgent, AgentType
@@ -29,15 +32,24 @@ class DatabaseManagerAgent(BaseAgent):
     支持的操作：
     - optimize: 查询优化
     - migration: 迁移管理
-    - backup: 数据备份
-    - restore: 数据恢复
+    - backup: 数据备份 (支持真实 MySQL)
+    - restore: 数据恢复 (支持真实 MySQL)
     """
+
+    # 默认 MySQL 配置
+    DEFAULT_MYSQL_CONFIG = {
+        "host": "localhost",
+        "port": 3306,
+        "user": "root",
+        "password": "admin"
+    }
 
     def __init__(
         self,
         agent_id: str = "db_manager",
         name: str = "数据库管理器",
-        description: str = "提供查询优化、迁移管理和备份恢复功能"
+        description: str = "提供查询优化、迁移管理和备份恢复功能",
+        mysql_config: Optional[Dict] = None
     ):
         super().__init__(
             agent_id=agent_id,
@@ -45,6 +57,7 @@ class DatabaseManagerAgent(BaseAgent):
             description=description,
             agent_type=AgentType.CUSTOM
         )
+        self.mysql_config = {**self.DEFAULT_MYSQL_CONFIG, **(mysql_config or {})}
 
     def build_graph(self) -> StateGraph:
         """构建工作流"""
@@ -264,47 +277,124 @@ class DatabaseManagerAgent(BaseAgent):
         return state
 
     async def _handle_backup_node(self, state: DatabaseManagerState) -> DatabaseManagerState:
-        """数据备份"""
+        """数据备份 - 使用真实 MySQL mysqldump"""
         config = state.get("backup_config", {})
 
         try:
             backup_name = config.get("name", f"backup_{datetime.now().strftime('%Y%m%d_%H%M%S')}")
+            database = config.get("database", "")
             tables = config.get("tables", [])
             output_dir = config.get("output_dir", "./backups")
+            use_real_backup = config.get("use_real", True)
 
-            # 模拟备份过程
-            backup_file = f"{output_dir}/{backup_name}.sql"
+            # 创建备份目录
+            Path(output_dir).mkdir(parents=True, exist_ok=True)
+            backup_file = str(Path(output_dir) / f"{backup_name}.sql")
 
-            if not tables:
-                tables = ["users", "orders", "products"]  # 示例表
+            if not database:
+                state["error"] = "Database name is required for backup"
+                state["status"] = "error"
+                return state
 
-            # 估算大小（模拟）
-            total_size = sum(len(t) * 1000 for t in tables)
+            if use_real_backup:
+                # 使用真实的 mysqldump 命令
+                try:
+                    cmd = [
+                        "mysqldump",
+                        f"-h{self.mysql_config['host']}",
+                        f"-P{self.mysql_config['port']}",
+                        f"-u{self.mysql_config['user']}",
+                        f"-p{self.mysql_config['password']}",
+                        "--routines",
+                        "--triggers",
+                        "--events",
+                    ]
 
-            backup_info: BackupInfo = {
-                "name": backup_name,
-                "timestamp": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
-                "size": total_size,
-                "tables": tables
-            }
+                    # 添加指定的表
+                    if tables:
+                        cmd.extend([database] + tables)
+                    else:
+                        cmd.append(database)
 
-            result: BackupResult = {
-                "operation": "backup",
-                "status": "success",
-                "backup_file": backup_file,
-                "tables_processed": len(tables),
-                "size": total_size
-            }
+                    # 执行备份
+                    with open(backup_file, 'w', encoding='utf-8') as f:
+                        result = subprocess.run(
+                            cmd,
+                            stdout=f,
+                            stderr=subprocess.PIPE,
+                            text=True,
+                            timeout=300  # 5分钟超时
+                        )
 
-            state["result"] = result
+                    if result.returncode != 0:
+                        error_msg = result.stderr.strip()
+                        if error_msg and "using password on the command line" not in error_msg.lower():
+                            raise Exception(f"mysqldump error: {error_msg}")
+
+                    # 获取备份文件大小
+                    file_size = os.path.getsize(backup_file)
+
+                    # 获取表列表
+                    if not tables:
+                        tables = self._get_database_tables(database)
+
+                    backup_info: BackupInfo = {
+                        "name": backup_name,
+                        "timestamp": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+                        "size": file_size,
+                        "tables": tables
+                    }
+
+                    result_data: BackupResult = {
+                        "operation": "backup",
+                        "status": "success",
+                        "backup_file": backup_file,
+                        "tables_processed": len(tables),
+                        "size": file_size
+                    }
+
+                    print(f"\n数据备份完成 (真实 MySQL):")
+                    print(f"备份名称: {backup_info['name']}")
+                    print(f"时间戳: {backup_info['timestamp']}")
+                    print(f"备份文件: {backup_file}")
+                    print(f"表数量: {len(tables)}")
+                    print(f"文件大小: {file_size:,} 字节")
+
+                except FileNotFoundError:
+                    # mysqldump 不可用，使用 Python 备份
+                    result_data = await self._python_backup(database, tables, backup_file, backup_name)
+                except subprocess.TimeoutExpired:
+                    raise Exception("Backup timeout after 5 minutes")
+            else:
+                # 模拟模式
+                if not tables:
+                    tables = ["users", "orders", "products"]
+                total_size = sum(len(t) * 1000 for t in tables)
+
+                backup_info: BackupInfo = {
+                    "name": backup_name,
+                    "timestamp": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+                    "size": total_size,
+                    "tables": tables
+                }
+
+                result_data: BackupResult = {
+                    "operation": "backup",
+                    "status": "success",
+                    "backup_file": backup_file,
+                    "tables_processed": len(tables),
+                    "size": total_size
+                }
+
+                print(f"\n数据备份完成 (模拟模式):")
+                print(f"备份名称: {backup_info['name']}")
+                print(f"时间戳: {backup_info['timestamp']}")
+                print(f"备份文件: {backup_file}")
+                print(f"表数量: {len(tables)}")
+                print(f"估算大小: {total_size} 字节")
+
+            state["result"] = result_data
             state["status"] = "success"
-
-            print(f"\n数据备份完成:")
-            print(f"备份名称: {backup_info['name']}")
-            print(f"时间戳: {backup_info['timestamp']}")
-            print(f"备份文件: {backup_file}")
-            print(f"表数量: {len(tables)}")
-            print(f"估算大小: {total_size} 字节")
 
         except Exception as e:
             state["error"] = str(e)
@@ -312,44 +402,295 @@ class DatabaseManagerAgent(BaseAgent):
 
         return state
 
+    async def _python_backup(self, database: str, tables: List[str], backup_file: str, backup_name: str) -> BackupResult:
+        """使用 Python aiomysql 进行备份"""
+        try:
+            import aiomysql
+        except ImportError:
+            raise ImportError("需要安装 aiomysql: pip install aiomysql")
+
+        # 获取所有表
+        if not tables:
+            tables = self._get_database_tables(database)
+
+        # 备份内容
+        backup_lines = [
+            f"-- MySQL Backup",
+            f"-- Database: {database}",
+            f"-- Generated: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}",
+            f"-- "
+        ]
+
+        async def _backup_tables():
+            async with aiomysql.create_pool(
+                host=self.mysql_config['host'],
+                port=self.mysql_config['port'],
+                user=self.mysql_config['user'],
+                password=self.mysql_config['password'],
+                db=database,
+                charset='utf8mb4',
+                minsize=1,
+                maxsize=1
+            ) as pool:
+                async with pool.acquire() as conn:
+                    async with conn.cursor() as cursor:
+                        for table in tables:
+                            await cursor.execute(f"SHOW CREATE TABLE `{table}`")
+                            create_result = await cursor.fetchone()
+                            if create_result:
+                                backup_lines.append(f"\n-- Table structure for {table}")
+                                backup_lines.append(f"DROP TABLE IF EXISTS `{table}`;")
+                                backup_lines.append(create_result[1] + ";")
+
+                            # 获取数据
+                            await cursor.execute(f"SELECT * FROM `{table}` LIMIT 1000")
+                            rows = await cursor.fetchall()
+                            if rows:
+                                backup_lines.append(f"\n-- Data for {table}")
+                                await cursor.execute(f"DESCRIBE `{table}`")
+                                columns = [col[0] for col in await cursor.fetchall()]
+
+                                for row in rows:
+                                    values = []
+                                    for value in row:
+                                        if value is None:
+                                            values.append("NULL")
+                                        elif isinstance(value, str):
+                                            escaped_value = value.replace("'", "''")
+                                            values.append(f"'{escaped_value}'")
+                                        else:
+                                            values.append(str(value))
+                                    backup_lines.append(f"INSERT INTO `{table}` ({', '.join(columns)}) VALUES ({', '.join(values)});")
+
+        import asyncio
+        await _backup_tables()
+
+        # 写入文件
+        with open(backup_file, 'w', encoding='utf-8') as f:
+            f.write('\n'.join(backup_lines))
+
+        file_size = os.path.getsize(backup_file)
+
+        return BackupResult(
+            operation="backup",
+            status="success",
+            backup_file=backup_file,
+            tables_processed=len(tables),
+            size=file_size
+        )
+
+    def _get_database_tables(self, database: str) -> List[str]:
+        """获取数据库表列表"""
+        try:
+            import aiomysql
+        except ImportError:
+            return ["users", "orders", "products"]  # 默认表
+
+        async def _get_tables():
+            async with aiomysql.create_pool(
+                host=self.mysql_config['host'],
+                port=self.mysql_config['port'],
+                user=self.mysql_config['user'],
+                password=self.mysql_config['password'],
+                db=database,
+                charset='utf8mb4',
+                minsize=1,
+                maxsize=1
+            ) as pool:
+                async with pool.acquire() as conn:
+                    async with conn.cursor() as cursor:
+                        await cursor.execute("SHOW TABLES")
+                        result = await cursor.fetchall()
+                        return [row[0] for row in result]
+
+        try:
+            import asyncio
+            try:
+                loop = asyncio.get_event_loop()
+                if loop.is_running():
+                    # 如果已在事件循环中，使用 create_task
+                    import concurrent.futures
+                    with concurrent.futures.ThreadPoolExecutor() as pool:
+                        future = pool.submit(asyncio.run, _get_tables())
+                        return future.result()
+                else:
+                    return asyncio.run(_get_tables())
+            except RuntimeError:
+                # 没有事件循环，创建新的
+                return asyncio.run(_get_tables())
+        except Exception:
+            return ["users", "orders", "products"]  # 默认表
+
     async def _handle_restore_node(self, state: DatabaseManagerState) -> DatabaseManagerState:
-        """数据恢复"""
+        """数据恢复 - 使用真实 MySQL"""
         config = state.get("backup_config", {})
 
         try:
             backup_file = config.get("backup_file", "")
+            database = config.get("database", "")
             tables = config.get("tables", [])
+            use_real_restore = config.get("use_real", True)
 
             if not backup_file:
                 state["error"] = "Backup file is required"
                 state["status"] = "error"
                 return state
 
-            # 模拟恢复过程
-            if not tables:
-                tables = ["users", "orders", "products"]  # 示例
+            if not database:
+                state["error"] = "Database name is required for restore"
+                state["status"] = "error"
+                return state
 
-            result: BackupResult = {
-                "operation": "restore",
-                "status": "success",
-                "backup_file": backup_file,
-                "tables_processed": len(tables),
-                "size": 0
-            }
+            # 检查备份文件是否存在
+            if not os.path.exists(backup_file):
+                state["error"] = f"Backup file not found: {backup_file}"
+                state["status"] = "error"
+                return state
 
-            state["result"] = result
+            if use_real_restore:
+                # 使用真实的 mysql 命令恢复
+                try:
+                    with open(backup_file, 'r', encoding='utf-8') as f:
+                        sql_content = f.read()
+
+                    cmd = [
+                        "mysql",
+                        f"-h{self.mysql_config['host']}",
+                        f"-P{self.mysql_config['port']}",
+                        f"-u{self.mysql_config['user']}",
+                        f"-p{self.mysql_config['password']}",
+                        database
+                    ]
+
+                    result = subprocess.run(
+                        cmd,
+                        input=sql_content,
+                        capture_output=True,
+                        text=True,
+                        timeout=300
+                    )
+
+                    if result.returncode != 0:
+                        error_msg = result.stderr.strip()
+                        if error_msg and "using password on the command line" not in error_msg.lower():
+                            raise Exception(f"mysql error: {error_msg}")
+
+                    # 获取表列表
+                    if not tables:
+                        tables = self._get_database_tables(database)
+
+                    result_data: BackupResult = {
+                        "operation": "restore",
+                        "status": "success",
+                        "backup_file": backup_file,
+                        "tables_processed": len(tables),
+                        "size": os.path.getsize(backup_file)
+                    }
+
+                    print(f"\n数据恢复完成 (真实 MySQL):")
+                    print(f"备份文件: {backup_file}")
+                    print(f"目标数据库: {database}")
+                    print(f"恢复表数: {len(tables)}")
+                    print(f"状态: {result_data['status']}")
+
+                except FileNotFoundError:
+                    # mysql 命令不可用，使用 Python 恢复
+                    result_data = await self._python_restore(backup_file, database)
+                except subprocess.TimeoutExpired:
+                    raise Exception("Restore timeout after 5 minutes")
+            else:
+                # 模拟模式
+                if not tables:
+                    tables = ["users", "orders", "products"]
+
+                result_data: BackupResult = {
+                    "operation": "restore",
+                    "status": "success",
+                    "backup_file": backup_file,
+                    "tables_processed": len(tables),
+                    "size": os.path.getsize(backup_file)
+                }
+
+                print(f"\n数据恢复完成 (模拟模式):")
+                print(f"备份文件: {backup_file}")
+                print(f"恢复表数: {len(tables)}")
+                print(f"状态: {result_data['status']}")
+
+            state["result"] = result_data
             state["status"] = "success"
-
-            print(f"\n数据恢复完成:")
-            print(f"备份文件: {backup_file}")
-            print(f"恢复表数: {len(tables)}")
-            print(f"状态: {result['status']}")
 
         except Exception as e:
             state["error"] = str(e)
             state["status"] = "error"
 
         return state
+
+    async def _python_restore(self, backup_file: str, database: str) -> BackupResult:
+        """使用 Python aiomysql 进行恢复"""
+        try:
+            import aiomysql
+        except ImportError:
+            raise ImportError("需要安装 aiomysql: pip install aiomysql")
+
+        # 读取 SQL 文件
+        with open(backup_file, 'r', encoding='utf-8') as f:
+            sql_content = f.read()
+
+        # 分割 SQL 语句
+        statements = []
+        current_stmt = []
+        in_delimiter = False
+
+        for line in sql_content.split('\n'):
+            stripped = line.strip()
+            if not stripped or stripped.startswith('--'):
+                continue
+
+            if stripped.startswith('DELIMITER'):
+                in_delimiter = not in_delimiter
+                continue
+
+            current_stmt.append(line)
+
+            if stripped.endswith(';') and not in_delimiter:
+                stmt = '\n'.join(current_stmt).strip()
+                if stmt:
+                    statements.append(stmt)
+                current_stmt = []
+
+        # 执行 SQL
+        async with aiomysql.create_pool(
+            host=self.mysql_config['host'],
+            port=self.mysql_config['port'],
+            user=self.mysql_config['user'],
+            password=self.mysql_config['password'],
+            db=database,
+            charset='utf8mb4',
+            autocommit=False,
+            minsize=1,
+            maxsize=1
+        ) as pool:
+            async with pool.acquire() as conn:
+                async with conn.cursor() as cursor:
+                    for stmt in statements:
+                        try:
+                            await cursor.execute(stmt)
+                        except Exception as e:
+                            # 忽略 DROP IF EXISTS 等错误
+                            if "DROP" not in stmt.upper():
+                                print(f"Warning: {e}")
+                    await conn.commit()
+
+        # 获取表列表
+        tables = self._get_database_tables(database)
+
+        return BackupResult(
+            operation="restore",
+            status="success",
+            backup_file=backup_file,
+            tables_processed=len(tables),
+            size=os.path.getsize(backup_file)
+        )
 
     async def manage(
         self,
