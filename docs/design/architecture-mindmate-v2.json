@@ -1,0 +1,1049 @@
+{
+  "architecture": {
+    "version": "2.0.0",
+    "project_name": "MindMate 多智能体 RAG 系统",
+    "created_at": "2026-03-02",
+    "last_updated": "2026-03-02"
+  },
+
+  "system_overview": {
+    "title": "系统整体架构",
+    "description": "MindMate v2 是基于 LangGraph/LangChain 的企业级多智能体 RAG 系统，采用 MCP (Model Context Protocol) 标准实现模块间通信",
+    "architecture_diagram": {
+      "layers": [
+        {
+          "name": "应用层 (Application Layer)",
+          "components": [
+            "Economy News Agent (现有)",
+            "Knowledge Chat Agent (新增)",
+            "Document Processing Agent (新增)",
+            "Custom Agents (可扩展)"
+          ],
+          "description": "多个独立智能体，各自有专用工作流"
+        },
+        {
+          "name": "编排层 (Orchestration Layer)",
+          "components": [
+            "Agent Registry (智能体注册中心)",
+            "Workflow Manager (工作流管理器)",
+            "State Manager (状态管理器)"
+          ],
+          "description": "智能体注册、工作流编排和状态持久化"
+        },
+        {
+          "name": "路由层 (Routing Layer)",
+          "components": [
+            "MCP Router (MCP 路由器)",
+            "Load Balancer (负载均衡器)",
+            "Health Checker (健康检查器)"
+          ],
+          "description": "路由请求到合适的 MCP Server"
+        },
+        {
+          "name": "服务层 (Service Layer)",
+          "components": [
+            "Knowledge Base MCP Server",
+            "MySQL MCP Server",
+            "Vector Store MCP Server",
+            "Custom MCP Servers (可扩展)"
+          ],
+          "description": "各种 MCP Server 提供专用服务"
+        },
+        {
+          "name": "存储层 (Storage Layer)",
+          "components": [
+            "ChromaDB/Qdrant (向量数据库)",
+            "MySQL (关系数据库)",
+            "File System (文档存储)",
+            "Redis (缓存)"
+          ],
+          "description": "数据持久化和缓存"
+        },
+        {
+          "name": "基础设施层 (Infrastructure Layer)",
+          "components": [
+            "LLM Provider (OpenAI/Ollama)",
+            "Embedding Model (文本向量化)",
+            "File Parser (文档解析器)"
+          ],
+          "description": "底层服务和工具"
+        }
+      ],
+      "data_flow": {
+        "query_flow": "用户 -> Agent -> MCP Router -> Knowledge MCP/Vector MCP -> RAG Pipeline -> LLM -> 响应",
+        "upload_flow": "用户 -> Upload Agent -> File Parser -> Chunker -> Embedding -> Vector MCP -> 存储",
+        "agent_communication": "Agent A -> MCP Router -> MCP Server -> Agent B (通过消息队列)"
+      }
+    }
+  },
+
+  "module_design": {
+    "modules": [
+      {
+        "id": "MOD-001",
+        "name": "Core Agent Framework",
+        "package": "agents.core",
+        "description": "核心智能体框架，提供智能体基类和通用功能",
+        "responsibilities": [
+          "定义 Agent 基类和接口",
+          "智能体生命周期管理",
+          "智能体注册和发现",
+          "智能体间通信协议"
+        ],
+        "classes": [
+          {
+            "name": "BaseAgent",
+            "description": "所有智能体的抽象基类",
+            "methods": [
+              "register() - 注册智能体",
+              "execute() - 执行智能体任务",
+              "communicate() - 与其他智能体通信"
+            ]
+          },
+          {
+            "name": "AgentRegistry",
+            "description": "智能体注册中心，管理所有智能体",
+            "methods": [
+              "register_agent() - 注册智能体",
+              "get_agent() - 获取智能体实例",
+              "list_agents() - 列出所有智能体"
+            ]
+          }
+        ],
+        "dependencies": ["langgraph", "langchain"]
+      },
+      {
+        "id": "MOD-002",
+        "name": "Workflow Manager",
+        "package": "agents.workflow",
+        "description": "工作流管理系统，基于 LangGraph",
+        "responsibilities": [
+          "工作流定义和加载",
+          "工作流编排执行",
+          "条件分支和循环控制",
+          "工作流状态持久化"
+        ],
+        "classes": [
+          {
+            "name": "WorkflowBuilder",
+            "description": "工作流构建器",
+            "methods": [
+              "add_node() - 添加节点",
+              "add_edge() - 添加边",
+              "compile() - 编译工作流"
+            ]
+          },
+          {
+            "name": "WorkflowExecutor",
+            "description": "工作流执行器",
+            "methods": [
+              "execute() - 执行工作流",
+              "pause() - 暂停工作流",
+              "resume() - 恢复工作流"
+            ]
+          }
+        ],
+        "dependencies": ["langgraph", "langchain"]
+      },
+      {
+        "id": "MOD-003",
+        "name": "MCP Router System",
+        "package": "mcp.router",
+        "description": "MCP 路由系统，支持多 MCP Server 路由",
+        "responsibilities": [
+          "MCP Server 注册和发现",
+          "请求路由和负载均衡",
+          "健康检查和故障转移",
+          "请求缓存和批处理"
+        ],
+        "classes": [
+          {
+            "name": "MCPRouter",
+            "description": "MCP 路由器核心",
+            "methods": [
+              "register_server() - 注册 MCP Server",
+              "route_request() - 路由请求",
+              "health_check() - 健康检查"
+            ]
+          },
+          {
+            "name": "LoadBalancer",
+            "description": "负载均衡器",
+            "strategies": ["round_robin", "least_connections", "weighted"]
+          }
+        ],
+        "dependencies": ["mcp", "asyncio"]
+      },
+      {
+        "id": "MOD-004",
+        "name": "Knowledge Base MCP Server",
+        "package": "mcp.servers.knowledge",
+        "description": "知识库 MCP Server，提供文档索引和检索",
+        "responsibilities": [
+          "文档向量化索引",
+          "相似度搜索",
+          "元数据过滤",
+          "批量操作支持"
+        ],
+        "interfaces": [
+          {
+            "name": "index_document",
+            "description": "索引单个文档",
+            "params": ["document_id", "content", "metadata"],
+            "returns": "success"
+          },
+          {
+            "name": "search",
+            "description": "相似度搜索",
+            "params": ["query", "top_k", "filter"],
+            "returns": "list of documents"
+          },
+          {
+            "name": "batch_index",
+            "description": "批量索引",
+            "params": ["documents"],
+            "returns": "success"
+          }
+        ],
+        "dependencies": ["vector_store", "embeddings"]
+      },
+      {
+        "id": "MOD-005",
+        "name": "MySQL MCP Server",
+        "package": "mcp.servers.mysql",
+        "description": "MySQL 数据库 MCP Server",
+        "responsibilities": [
+          "CRUD 操作",
+          "复杂查询执行",
+          "事务管理",
+          "连接池管理"
+        ],
+        "interfaces": [
+          {
+            "name": "execute_query",
+            "description": "执行 SQL 查询",
+            "params": ["sql", "params"],
+            "returns": "query results"
+          },
+          {
+            "name": "execute_transaction",
+            "description": "执行事务",
+            "params": ["operations"],
+            "returns": "transaction result"
+          }
+        ],
+        "dependencies": ["pymysql", "sqlalchemy"]
+      },
+      {
+        "id": "MOD-006",
+        "name": "Document Upload Module",
+        "package": "services.upload",
+        "description": "文档上传和处理模块",
+        "responsibilities": [
+          "多格式文件解析 (PDF/DOCX/TXT/MD)",
+          "文本提取和分块",
+          "批量上传支持",
+          "上传进度显示",
+          "文件去重处理"
+        ],
+        "classes": [
+          {
+            "name": "DocumentParser",
+            "description": "文档解析器",
+            "methods": [
+              "parse_pdf() - 解析 PDF",
+              "parse_docx() - 解析 DOCX",
+              "parse_text() - 解析 TXT/MD"
+            ]
+          },
+          {
+            "name": "TextChunker",
+            "description": "文本分块器",
+            "strategies": ["fixed_size", "semantic", "recursive"]
+          },
+          {
+            "name": "UploadManager",
+            "description": "上传管理器",
+            "methods": [
+              "upload() - 上传文件",
+              "batch_upload() - 批量上传",
+              "get_progress() - 获取进度"
+            ]
+          }
+        ],
+        "dependencies": ["pypdf", "python-docx", "langchain-text-splitters"]
+      },
+      {
+        "id": "MOD-007",
+        "name": "Enterprise RAG Engine",
+        "package": "services.rag",
+        "description": "企业级 RAG 引擎",
+        "responsibilities": [
+          "多种检索策略 (语义/关键词/混合)",
+          "结果重排序 (Rerank)",
+          "上下文压缩",
+          "查询扩展和重写",
+          "多轮对话历史管理",
+          "引用溯源"
+        ],
+        "classes": [
+          {
+            "name": "RetrieverStrategy",
+            "description": "检索策略基类",
+            "strategies": ["semantic", "keyword", "hybrid"]
+          },
+          {
+            "name": "Reranker",
+            "description": "结果重排序器",
+            "methods": ["rerank() - 重排序结果"]
+          },
+          {
+            "name": "ContextCompressor",
+            "description": "上下文压缩器",
+            "methods": ["compress() - 压缩上下文"]
+          },
+          {
+            "name": "QueryRewriter",
+            "description": "查询重写器",
+            "methods": ["rewrite() - 重写查询", "expand() - 扩展查询"]
+          },
+          {
+            "name": "ConversationHistory",
+            "description": "对话历史管理",
+            "methods": ["add_message()", "get_history()", "clear()"]
+          }
+        ],
+        "dependencies": ["langchain", "langchain-community", "cohere"]
+      },
+      {
+        "id": "MOD-008",
+        "name": "Vector Store Integration",
+        "package": "services.vector_store",
+        "description": "向量数据库集成层",
+        "responsibilities": [
+          "向量 CRUD 操作",
+          "批量操作支持",
+          "持久化存储",
+          "多数据库后端支持"
+        ],
+        "supported_databases": [
+          {
+            "name": "ChromaDB",
+            "description": "轻量级向量数据库，适合中小规模",
+            "use_case": "开发、测试、小规模部署"
+          },
+          {
+            "name": "Qdrant",
+            "description": "高性能向量数据库，支持云部署",
+            "use_case": "生产环境、大规模部署"
+          },
+          {
+            "name": "Weaviate",
+            "description": "开源向量搜索引擎",
+            "use_case": "高级搜索需求"
+          }
+        ],
+        "classes": [
+          {
+            "name": "VectorStoreAdapter",
+            "description": "向量存储适配器",
+            "methods": [
+              "add_vectors() - 添加向量",
+              "search() - 相似度搜索",
+              "delete() - 删除向量",
+              "update() - 更新向量"
+            ]
+          }
+        ],
+        "dependencies": ["chromadb", "qdrant-client", "weaviate-client"]
+      },
+      {
+        "id": "MOD-009",
+        "name": "Economy News Agent (Preserved)",
+        "package": "agents.economy_news",
+        "description": "现有经济新闻智能体，保持功能完整",
+        "responsibilities": [
+          "抓取经济新闻",
+          "分析新闻内容",
+          "生成 HTML 报告"
+        ],
+        "preserved": true,
+        "migration_required": false
+      }
+    ]
+  },
+
+  "technology_stack": {
+    "core_framework": {
+      "name": "LangGraph + LangChain",
+      "version": "langgraph>=0.2.0, langchain>=0.3.0",
+      "rationale": "现有基础，成熟的工作流编排框架"
+    },
+    "llm_provider": {
+      "name": "OpenAI API / Ollama",
+      "rationale": "支持云端 API 和本地模型，灵活部署"
+    },
+    "embedding_model": {
+      "name": "text-embedding-3-small / Ollama Embeddings",
+      "rationale": "高性能、低成本，支持本地部署"
+    },
+    "vector_database": {
+      "primary": "ChromaDB",
+      "alternatives": ["Qdrant", "Weaviate"],
+      "rationale": "ChromaDB 轻量易用，Qdrant 适合大规模生产"
+    },
+    "relational_database": {
+      "name": "MySQL 8.0+",
+      "rationale": "成熟稳定，广泛使用"
+    },
+    "cache": {
+      "name": "Redis",
+      "rationale": "高性能缓存，支持分布式"
+    },
+    "mcp_implementation": {
+      "name": "Model Context Protocol (Python SDK)",
+      "rationale": "标准化协议，确保互操作性"
+    },
+    "document_parsing": {
+      "libraries": {
+        "pdf": "pypdf / PyPDF2",
+        "docx": "python-docx",
+        "text": "built-in"
+      }
+    },
+    "http_server": {
+      "name": "FastAPI",
+      "rationale": "高性能异步框架，类型安全"
+    },
+    "task_queue": {
+      "name": "Celery + Redis",
+      "rationale": "成熟可靠的异步任务队列"
+    },
+    "configuration": {
+      "name": "Pydantic Settings",
+      "rationale": "类型安全，现有基础"
+    },
+    "testing": {
+      "unit": "pytest",
+      "integration": "pytest-asyncio",
+      "coverage": "pytest-cov"
+    }
+  },
+
+  "interface_design": {
+    "communication_protocols": {
+      "agent_to_mcp": {
+        "protocol": "MCP (Model Context Protocol)",
+        "transport": "HTTP/REST over asyncio",
+        "description": "智能体通过 MCP Router 访问 MCP Servers"
+      },
+      "agent_to_agent": {
+        "protocol": "Message Queue (Redis)",
+        "description": "智能体间通过消息队列异步通信"
+      },
+      "user_to_agent": {
+        "protocol": "REST API (FastAPI)",
+        "description": "用户通过 REST API 调用智能体"
+      }
+    },
+    "api_design": {
+      "rest_api": {
+        "base_path": "/api/v2",
+        "endpoints": [
+          {
+            "path": "/agents",
+            "method": "GET",
+            "description": "列出所有可用智能体"
+          },
+          {
+            "path": "/agents/{agent_id}/execute",
+            "method": "POST",
+            "description": "执行指定智能体"
+          },
+          {
+            "path": "/knowledge/upload",
+            "method": "POST",
+            "description": "上传文档到知识库"
+          },
+          {
+            "path": "/knowledge/search",
+            "method": "POST",
+            "description": "搜索知识库"
+          },
+          {
+            "path": "/chat",
+            "method": "POST",
+            "description": "RAG 对话接口"
+          }
+        ]
+      },
+      "mcp_interfaces": {
+        "knowledge_mcp": {
+          "tools": [
+            "knowledge.index_document",
+            "knowledge.search",
+            "knowledge.batch_index",
+            "knowledge.delete"
+          ]
+        },
+        "mysql_mcp": {
+          "tools": [
+            "mysql.execute_query",
+            "mysql.execute_transaction",
+            "mysql.describe_table"
+          ]
+        }
+      }
+    },
+    "data_models": {
+      "agent_message": {
+        "fields": ["id", "agent_id", "timestamp", "message_type", "payload"],
+        "description": "智能体间通信消息"
+      },
+      "document": {
+        "fields": ["id", "title", "content", "metadata", "embedding", "created_at"],
+        "description": "文档数据模型"
+      },
+      "chunk": {
+        "fields": ["id", "document_id", "content", "embedding", "chunk_index"],
+        "description": "文档分块数据模型"
+      },
+      "query": {
+        "fields": ["id", "query_text", "embedding", "filters", "top_k"],
+        "description": "检索查询数据模型"
+      },
+      "conversation": {
+        "fields": ["id", "session_id", "messages", "context", "created_at"],
+        "description": "对话会话数据模型"
+      }
+    }
+  },
+
+  "data_flow_design": {
+    "query_flow": {
+      "description": "RAG 查询完整流程",
+      "steps": [
+        {
+          "step": 1,
+          "component": "User Interface",
+          "action": "用户发送查询"
+        },
+        {
+          "step": 2,
+          "component": "Agent",
+          "action": "接收查询，检查对话历史"
+        },
+        {
+          "step": 3,
+          "component": "Query Rewriter",
+          "action": "查询重写和扩展"
+        },
+        {
+          "step": 4,
+          "component": "MCP Router",
+          "action": "路由到 Knowledge MCP"
+        },
+        {
+          "step": 5,
+          "component": "Vector Store",
+          "action": "执行向量相似度搜索"
+        },
+        {
+          "step": 6,
+          "component": "Reranker",
+          "action": "结果重排序"
+        },
+        {
+          "step": 7,
+          "component": "Context Compressor",
+          "action": "上下文压缩"
+        },
+        {
+          "step": 8,
+          "component": "LLM",
+          "action": "生成回答"
+        },
+        {
+          "step": 9,
+          "component": "Agent",
+          "action": "返回结果，更新对话历史"
+        }
+      ]
+    },
+    "upload_flow": {
+      "description": "文档上传和索引流程",
+      "steps": [
+        {
+          "step": 1,
+          "component": "User Interface",
+          "action": "用户上传文件"
+        },
+        {
+          "step": 2,
+          "component": "Upload Manager",
+          "action": "文件验证和去重"
+        },
+        {
+          "step": 3,
+          "component": "Document Parser",
+          "action": "解析文件内容"
+        },
+        {
+          "step": 4,
+          "component": "Text Chunker",
+          "action": "文本分块"
+        },
+        {
+          "step": 5,
+          "component": "Embedding Model",
+          "action": "生成向量嵌入"
+        },
+        {
+          "step": 6,
+          "component": "MCP Router",
+          "action": "路由到 Vector Store MCP"
+        },
+        {
+          "step": 7,
+          "component": "Vector Store",
+          "action": "存储向量和元数据"
+        },
+        {
+          "step": 8,
+          "component": "MySQL MCP",
+          "action": "存储文档元数据"
+        }
+      ]
+    },
+    "agent_collaboration_flow": {
+      "description": "智能体协作流程",
+      "steps": [
+        {
+          "step": 1,
+          "component": "Agent A",
+          "action": "发起协作请求"
+        },
+        {
+          "step": 2,
+          "component": "Message Queue",
+          "action": "传递消息"
+        },
+        {
+          "step": 3,
+          "component": "Agent B",
+          "action": "处理请求，返回结果"
+        },
+        {
+          "step": 4,
+          "component": "Message Queue",
+          "action": "传递响应"
+        },
+        {
+          "step": 5,
+          "component": "Agent A",
+          "action": "整合结果，继续工作流"
+        }
+      ]
+    }
+  },
+
+  "directory_structure": {
+    "description": "MindMate v2 项目目录结构",
+    "tree": {
+      "MindMate/": {
+        "description": "项目根目录",
+        "children": {
+          "agents/": {
+            "description": "智能体模块",
+            "children": {
+              "core/": {
+                "description": "核心智能体框架",
+                "files": ["__init__.py", "base.py", "registry.py", "communication.py"]
+              },
+              "economy_news/": {
+                "description": "经济新闻智能体 (保留现有)",
+                "files": ["graph.py", "nodes/", "__init__.py"]
+              },
+              "knowledge_chat/": {
+                "description": "知识库对话智能体 (新增)",
+                "files": ["graph.py", "nodes/", "__init__.py"]
+              },
+              "document_processing/": {
+                "description": "文档处理智能体 (新增)",
+                "files": ["graph.py", "nodes/", "__init__.py"]
+              }
+            }
+          },
+          "mcp/": {
+            "description": "MCP 相关模块",
+            "children": {
+              "router/": {
+                "description": "MCP 路由器",
+                "files": ["__init__.py", "router.py", "load_balancer.py", "health_check.py"]
+              },
+              "servers/": {
+                "description": "MCP Servers",
+                "children": {
+                  "knowledge/": {
+                    "description": "知识库 MCP Server",
+                    "files": ["__init__.py", "server.py", "tools.py"]
+                  },
+                  "mysql/": {
+                    "description": "MySQL MCP Server",
+                    "files": ["__init__.py", "server.py", "tools.py"]
+                  },
+                  "vector/": {
+                    "description": "向量存储 MCP Server",
+                    "files": ["__init__.py", "server.py", "tools.py"]
+                  }
+                }
+              },
+              "client/": {
+                "description": "MCP 客户端",
+                "files": ["__init__.py", "client.py"]
+              }
+            }
+          },
+          "services/": {
+            "description": "核心服务模块",
+            "children": {
+              "upload/": {
+                "description": "文档上传服务",
+                "files": ["__init__.py", "parser.py", "chunker.py", "manager.py"]
+              },
+              "rag/": {
+                "description": "RAG 引擎",
+                "files": [
+                  "__init__.py",
+                  "retriever.py",
+                  "reranker.py",
+                  "compressor.py",
+                  "query_rewriter.py",
+                  "conversation.py",
+                  "pipeline.py"
+                ]
+              },
+              "vector_store/": {
+                "description": "向量存储集成",
+                "files": ["__init__.py", "adapter.py", "chroma_store.py", "qdrant_store.py"]
+              },
+              "embedding/": {
+                "description": "嵌入模型服务",
+                "files": ["__init__.py", "embeddings.py"]
+              }
+            }
+          },
+          "config/": {
+            "description": "配置文件",
+            "files": [
+              "__init__.py",
+              "settings.py",
+              "mcp_config.py",
+              "prompts.py"
+            ]
+          },
+          "api/": {
+            "description": "REST API",
+            "files": [
+              "__init__.py",
+              "main.py",
+              "routes/",
+              "dependencies.py"
+            ]
+          },
+          "db/": {
+            "description": "数据库相关",
+            "files": [
+              "__init__.py",
+              "models.py",
+              "repository.py",
+              "migrations/"
+            ]
+          },
+          "nodes/": {
+            "description": "LangGraph 节点 (保留现有)",
+            "files": [
+              "__init__.py",
+              "fetch.py",
+              "analyze.py",
+              "report.py"
+            ]
+          },
+          "templates/": {
+            "description": "模板文件 (保留现有)"
+          },
+          "tests/": {
+            "description": "测试文件",
+            "children": {
+              "unit/": {},
+              "integration/": {},
+              "e2e/": {}
+            }
+          },
+          "docs/": {
+            "description": "文档",
+            "children": {
+              "requirements/": {},
+              "design/": {},
+              "api/": {}
+            }
+          },
+          "scripts/": {
+            "description": "脚本工具",
+            "files": [
+              "start_mcp_servers.py",
+              "init_db.py",
+              "migrate_data.py"
+            ]
+          },
+          "main.py": "主入口 (保留现有)",
+          "requirements.txt": "依赖列表",
+          ".env.example": "环境变量示例",
+          "README.md": "项目说明"
+        }
+      }
+    }
+  },
+
+  "deployment_architecture": {
+    "deployment_modes": {
+      "development": {
+        "description": "单机开发环境",
+        "components": [
+          "All Agents (单进程)",
+          "ChromaDB (本地)",
+          "MySQL (Docker)",
+          "Redis (Docker)"
+        ],
+        "architecture": "monolithic"
+      },
+      "staging": {
+        "description": "测试环境",
+        "components": [
+          "API Server (独立进程)",
+          "Agent Workers (多进程)",
+          "MCP Servers (独立进程)",
+          "Qdrant (Docker Compose)",
+          "MySQL (Docker Compose)",
+          "Redis (Docker Compose)"
+        ],
+        "architecture": "microservices"
+      },
+      "production": {
+        "description": "生产环境",
+        "components": [
+          "API Servers (负载均衡，多实例)",
+          "Agent Workers (Kubernetes Pods)",
+          "MCP Servers (Kubernetes Pods)",
+          "Qdrant (云服务或 K8s)",
+          "MySQL (主从复制)",
+          "Redis (集群模式)"
+        ],
+        "architecture": "distributed",
+        "scalability": "horizontal"
+      }
+    },
+    "infrastructure_requirements": {
+      "minimum": {
+        "cpu": "4 cores",
+        "memory": "8 GB",
+        "storage": "50 GB SSD",
+        "network": "100 Mbps"
+      },
+      "recommended": {
+        "cpu": "8 cores",
+        "memory": "16 GB",
+        "storage": "200 GB SSD",
+        "network": "1 Gbps"
+      },
+      "production": {
+        "cpu": "16+ cores",
+        "memory": "32+ GB",
+        "storage": "1 TB SSD",
+        "network": "10 Gbps"
+      }
+    },
+    "docker_compose_setup": {
+      "services": [
+        {
+          "name": "mindmate-api",
+          "description": "FastAPI 服务器",
+          "ports": ["8000:8000"]
+        },
+        {
+          "name": "mindmate-worker",
+          "description": "Celery Worker",
+          "replicas": 2
+        },
+        {
+          "name": "mcp-router",
+          "description": "MCP Router 服务"
+        },
+        {
+          "name": "mcp-knowledge",
+          "description": "Knowledge MCP Server"
+        },
+        {
+          "name": "mcp-mysql",
+          "description": "MySQL MCP Server"
+        },
+        {
+          "name": "mysql",
+          "image": "mysql:8.0",
+          "ports": ["3306:3306"]
+        },
+        {
+          "name": "redis",
+          "image": "redis:7",
+          "ports": ["6379:6379"]
+        },
+        {
+          "name": "qdrant",
+          "image": "qdrant/qdrant:latest",
+          "ports": ["6333:6333"]
+        }
+      ]
+    }
+  },
+
+  "security_considerations": {
+    "authentication": {
+      "description": "身份认证机制",
+      "methods": ["JWT", "API Keys"],
+      "implementation": "FastAPI Security"
+    },
+    "authorization": {
+      "description": "权限控制",
+      "model": "RBAC (Role-Based Access Control)",
+      "roles": ["admin", "user", "viewer"]
+    },
+    "data_encryption": {
+      "at_rest": "数据库加密，文件系统加密",
+      "in_transit": "TLS/HTTPS"
+    },
+    "api_security": {
+      "rate_limiting": "每个用户每分钟请求数限制",
+      "input_validation": "所有输入参数验证",
+      "sql_injection_prevention": "使用参数化查询"
+    },
+    "mcp_security": {
+      "server_authentication": "MCP Server 间双向认证",
+      "request_signing": "请求签名验证"
+    }
+  },
+
+  "monitoring_and_observability": {
+    "metrics": {
+      "application_metrics": [
+        "Request latency",
+        "Throughput (requests/sec)",
+        "Error rate",
+        "Agent execution time",
+        "MCP Server response time"
+      ],
+      "business_metrics": [
+        "Documents indexed",
+        "Queries processed",
+        "Active sessions",
+        "Storage usage"
+      ]
+    },
+    "logging": {
+      "framework": "Python logging",
+      "levels": ["DEBUG", "INFO", "WARNING", "ERROR"],
+      "destinations": ["Console", "File", "ELK Stack (optional)"]
+    },
+    "tracing": {
+      "tool": "OpenTelemetry",
+      "trace_id_propagation": "跨智能体追踪"
+    },
+    "health_checks": {
+      "endpoints": [
+        "/health - 系统健康检查",
+        "/health/mcp - MCP Servers 健康检查",
+        "/health/db - 数据库健康检查",
+        "/health/agents - 智能体健康检查"
+      ]
+    }
+  },
+
+  "migration_strategy": {
+    "from_v1_to_v2": {
+      "phase_1": {
+        "description": "基础设施搭建",
+        "tasks": [
+          "创建新的目录结构",
+          "实现 Core Agent Framework",
+          "实现 MCP Router 系统",
+          "搭建 Vector Store 和 MySQL MCP Servers"
+        ]
+      },
+      "phase_2": {
+        "description": "RAG 功能实现",
+        "tasks": [
+          "实现 Document Upload Module",
+          "实现 Enterprise RAG Engine",
+          "实现 Knowledge Chat Agent"
+        ]
+      },
+      "phase_3": {
+        "description": "集成现有功能",
+        "tasks": [
+          "将 Economy News Agent 适配到新框架",
+          "确保向后兼容性",
+          "迁移现有数据和配置"
+        ]
+      },
+      "phase_4": {
+        "description": "测试和优化",
+        "tasks": [
+          "单元测试和集成测试",
+          "性能测试和优化",
+          "文档完善"
+        ]
+      }
+    },
+    "backward_compatibility": {
+      "preserve_existing": [
+        "Economy News Agent 功能完整保留",
+        "现有配置格式兼容",
+        "现有 API 端点保留"
+      ],
+      "migration_support": [
+        "提供数据迁移脚本",
+        "提供配置迁移工具",
+        "渐进式迁移支持"
+      ]
+    }
+  },
+
+  "success_metrics": {
+    "functional": [
+      "所有 P0 功能需求实现",
+      "现有经济新闻智能体功能保持",
+      "MCP 协议标准完全遵循"
+    ],
+    "non_functional": [
+      "RAG 查询延迟 < 3 秒",
+      "文档上传速度 > 10MB/s",
+      "索引速度 > 100 文档/分钟",
+      "系统可用性 > 99%",
+      "测试覆盖率 > 80%"
+    ],
+    "quality": [
+      "代码规范符合 PEP 8",
+      "所有模块有完整的类型注解",
+      "所有公共 API 有文档字符串",
+      "架构设计文档完整"
+    ]
+  },
+
+  "next_steps": [
+    "1. 详细设计 MCP Router 架",
+    "2. 定义 MCP Server 接口规范",
+    "3. 设计 RAG Pipeline 详细流程",
+    "4. 制定数据库 Schema 设计",
+    "5. 编写 API 接口规范文档",
+    "6. 创建任务分解和开发计划"
+  ]
+}

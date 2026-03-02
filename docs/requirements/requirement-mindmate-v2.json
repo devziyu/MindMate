@@ -1,0 +1,234 @@
+{
+  "project_id": "mindmate-v2",
+  "project_name": "MindMate 多智能体 RAG 系统",
+  "version": "2.0.0",
+  "created_at": "2026-03-02",
+  "requirements": {
+    "functional_requirements": [
+      {
+        "id": "FR-001",
+        "title": "多智能体系统",
+        "priority": "P0",
+        "description": "实现多智能体框架，支持多个独立智能体并行工作",
+        "acceptance_criteria": [
+          "支持智能体注册和发现",
+          "每个智能体有独立的工作流",
+          "智能体间可以通信协作",
+          "支持动态加载和卸载智能体"
+        ],
+        "dependencies": []
+      },
+      {
+        "id": "FR-002",
+        "title": "MCP 路由系统",
+        "priority": "P0",
+        "description": "实现 MCP Router，支持路由到多个 MCP Server",
+        "acceptance_criteria": [
+          "支持多个 MCP Server 注册",
+          "自动路由请求到合适的 MCP Server",
+          "支持 MCP Server 健康检查",
+          "支持负载均衡和故障转移"
+        ],
+        "dependencies": []
+      },
+      {
+        "id": "FR-003",
+        "title": "知识库 MCP Server",
+        "priority": "P0",
+        "description": "实现知识库 MCP，支持文档索引和检索",
+        "acceptance_criteria": [
+          "支持文档向量化索引",
+          "支持相似度搜索",
+          "支持元数据过滤",
+          "支持批量索引操作"
+        ],
+        "dependencies": ["FR-005"]
+      },
+      {
+        "id": "FR-004",
+        "title": "MySQL 数据库 MCP Server",
+        "priority": "P1",
+        "description": "实现 MySQL 数据库访问 MCP",
+        "acceptance_criteria": [
+          "支持 CRUD 操作",
+          "支持复杂查询",
+          "支持事务处理",
+          "支持连接池管理"
+        ],
+        "dependencies": []
+      },
+      {
+        "id": "FR-005",
+        "title": "知识库上传模块",
+        "priority": "P0",
+        "description": "支持多种文件格式上传和解析",
+        "acceptance_criteria": [
+          "支持 PDF、DOCX、TXT、MD 格式",
+          "自动文本提取和分块",
+          "支持批量上传",
+          "上传进度显示",
+          "文件去重处理"
+        ],
+        "dependencies": []
+      },
+      {
+        "id": "FR-006",
+        "title": "企业级 RAG 系统",
+        "priority": "P0",
+        "description": "实现符合大型项目标准的 RAG 系统",
+        "acceptance_criteria": [
+          "支持多种检索策略（语义、关键词、混合）",
+          "支持重排序（Rerank）",
+          "支持上下文压缩",
+          "支持多轮对话历史",
+          "支持引用溯源",
+          "支持查询扩展和重写"
+        ],
+        "dependencies": ["FR-003"]
+      },
+      {
+        "id": "FR-007",
+        "title": "工作流管理系统",
+        "priority": "P0",
+        "description": "可扩展的工作流框架",
+        "acceptance_criteria": [
+          "支持工作流定义和加载",
+          "支持工作流编排",
+          "支持条件分支和循环",
+          "支持工作流状态持久化"
+        ],
+        "dependencies": []
+      },
+      {
+        "id": "FR-008",
+        "title": "向量数据库集成",
+        "priority": "P0",
+        "description": "集成向量数据库支持 RAG 检索",
+        "acceptance_criteria": [
+          "支持 ChromaDB/Qdrant/Weaviate",
+          "向量 CRUD 操作",
+          "支持批量操作",
+          "支持持久化存储"
+        ],
+        "dependencies": []
+      }
+    ],
+    "non_functional_requirements": [
+      {
+        "id": "NFR-001",
+        "category": "performance",
+        "title": "响应时间",
+        "priority": "P0",
+        "description": "API 响应时间应在可接受范围内",
+        "metrics": {
+          "query_latency": "< 3s (RAG 查询)",
+          "upload_speed": "> 10MB/s",
+          "indexing_speed": "> 100 docs/min"
+        }
+      },
+      {
+        "id": "NFR-002",
+        "category": "scalability",
+        "title": "可扩展性",
+        "priority": "P1",
+        "description": "系统应支持水平和垂直扩展",
+        "metrics": {
+          "concurrent_users": "> 100",
+          "document_count": "> 100万"
+        }
+      },
+      {
+        "id": "NFR-003",
+        "category": "reliability",
+        "title": "可靠性",
+        "priority": "P0",
+        "description": "系统应具备高可用性",
+        "metrics": {
+          "uptime": "> 99%",
+          "error_rate": "< 1%"
+        }
+      },
+      {
+        "id": "NFR-004",
+        "category": "maintainability",
+        "title": "可维护性",
+        "priority": "P1",
+        "description": "代码和架构应易于维护",
+        "metrics": {
+          "code_coverage": "> 80%",
+          "documentation": "100%"
+        }
+      },
+      {
+        "id": "NFR-005",
+        "category": "security",
+        "title": "安全性",
+        "priority": "P0",
+        "description": "保护数据和系统安全",
+        "metrics": {
+          "data_encryption": "at_rest and in_transit",
+          "authentication": "required",
+          "authorization": "role_based"
+        }
+      }
+    ],
+    "technical_constraints": [
+      {
+        "id": "TC-001",
+        "title": "技术栈",
+        "description": "基于 Python 3.10+，使用 LangGraph/LangChain",
+        "rationale": "现有项目基础"
+      },
+      {
+        "id": "TC-002",
+        "title": "向后兼容",
+        "description": "保持现有经济新闻智能体功能",
+        "rationale": "已有功能不能被破坏"
+      },
+      {
+        "id": "TC-003",
+        "title": "MCP 协议",
+        "description": "遵循 MCP (Model Context Protocol) 标准",
+        "rationale": "确保互操作性"
+      },
+      {
+        "id": "TC-004",
+        "title": "配置管理",
+        "description": "使用 Pydantic Settings 管理配置",
+        "rationale": "现有配置系统"
+      }
+    ],
+    "priority_matrix": {
+      "p0_critical": [
+        "FR-001 多智能体系统",
+        "FR-002 MCP 路由系统",
+        "FR-003 知识库 MCP Server",
+        "FR-005 知识库上传模块",
+        "FR-006 企业级 RAG 系统",
+        "FR-007 工作流管理系统",
+        "FR-008 向量数据库集成"
+      ],
+      "p1_high": [
+        "FR-004 MySQL 数据库 MCP Server"
+      ],
+      "p2_medium": [],
+      "p3_low": []
+    }
+  },
+  "existing_system": {
+    "description": "基于 LangGraph 的经济新闻分析智能体",
+    "components": [
+      "agent/ - 智能体核心模块",
+      "nodes/ - LangGraph 节点实现",
+      "config/ - 配置文件",
+      "main.py - 主程序入口"
+    ],
+    "preserve": true
+  },
+  "success_criteria": [
+    "所有 P0 功能需求实现完成",
+    "测试覆盖率 > 80%",
+    "现有经济新闻智能体功能保持正常",
+    "完整的文档留存"
+  ]
+}

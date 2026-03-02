@@ -1,0 +1,505 @@
+{
+  "project_id": "agents-consolidated",
+  "project_name": "MindMate精简智能体系统",
+  "version": "2.0.0",
+  "created_at": "2025-03-02",
+  "description": "将100+个智能体精简为30个核心智能体，每个智能体功能更强大、更集中",
+
+  "consolidation_plan": {
+    "original_count": 100,
+    "consolidated_count": 30,
+    "reduction": "70%"
+  },
+
+  "consolidated_agents": [
+    {
+      "id": "code_master",
+      "name": "代码大师",
+      "category": "代码开发",
+      "merged_from": [
+        "code_analyzer",
+        "code_refactor",
+        "code_formatter",
+        "dependency_checker",
+        "code_searcher"
+      ],
+      "capabilities": [
+        "代码复杂度分析",
+        "代码质量检测",
+        "自动重构建议",
+        "代码格式化",
+        "依赖分析",
+        "语义搜索",
+        "安全问题检测"
+      ]
+    },
+    {
+      "id": "doc_generator",
+      "name": "文档生成器",
+      "category": "代码开发",
+      "merged_from": ["doc_generator"],
+      "capabilities": [
+        "API文档生成",
+        "代码注释生成",
+        "README生成",
+        "架构文档生成"
+      ]
+    },
+    {
+      "id": "file_manager",
+      "name": "文件管理器",
+      "category": "文件管理",
+      "merged_from": [
+        "file_organizer",
+        "duplicate_finder",
+        "backup_manager",
+        "file_cleaner",
+        "archive_manager"
+      ],
+      "capabilities": [
+        "按类型/日期整理",
+        "查找重复文件",
+        "自动备份",
+        "清理临时文件",
+        "归档旧文件",
+        "文件同步"
+      ]
+    },
+    {
+      "id": "file_converter",
+      "name": "文件转换器",
+      "category": "文件管理",
+      "merged_from": [
+        "batch_rename",
+        "file_converter"
+      ],
+      "capabilities": [
+        "批量重命名",
+        "格式转换",
+        "编码转换"
+      ]
+    },
+    {
+      "id": "data_processor",
+      "name": "数据处理器",
+      "category": "数据处理",
+      "merged_from": [
+        "csv_processor",
+        "excel_processor",
+        "json_validator",
+        "data_cleaner",
+        "data_transformer",
+        "data_merger"
+      ],
+      "capabilities": [
+        "CSV/Excel/JSON处理",
+        "数据清洗",
+        "格式转换",
+        "数据合并",
+        "数据验证"
+      ]
+    },
+    {
+      "id": "pdf_tools",
+      "name": "PDF工具集",
+      "category": "文档处理",
+      "merged_from": [
+        "pdf_merger",
+        "pdf_splitter",
+        "pdf_extractor"
+      ],
+      "capabilities": [
+        "PDF合并",
+        "PDF分割",
+        "文本提取",
+        "图片提取"
+      ]
+    },
+    {
+      "id": "doc_converter",
+      "name": "文档转换器",
+      "category": "文档处理",
+      "merged_from": [
+        "word_processor",
+        "markdown_converter"
+      ],
+      "capabilities": [
+        "Word格式转换",
+        "Markdown互转",
+        "HTML转文档"
+      ]
+    },
+    {
+      "id": "web_assistant",
+      "name": "Web助手",
+      "category": "Web自动化",
+      "merged_from": [
+        "web_scraper",
+        "api_client",
+        "link_checker",
+        "rss_reader",
+        "page_monitor"
+      ],
+      "capabilities": [
+        "网页抓取",
+        "API调用",
+        "链接检查",
+        "RSS订阅",
+        "页面监控",
+        "数据提取"
+      ]
+    },
+    {
+      "id": "system_monitor",
+      "name": "系统监控器",
+      "category": "系统管理",
+      "merged_from": [
+        "process_monitor",
+        "resource_monitor",
+        "performance_profiler"
+      ],
+      "capabilities": [
+        "进程监控",
+        "CPU/内存监控",
+        "磁盘监控",
+        "性能分析",
+        "瓶颈识别"
+      ]
+    },
+    {
+      "id": "log_analyzer",
+      "name": "日志分析器",
+      "category": "系统管理",
+      "merged_from": ["log_analyzer"],
+      "capabilities": [
+        "日志解析",
+        "错误检测",
+        "统计分析",
+        "告警生成"
+      ]
+    },
+    {
+      "id": "task_scheduler",
+      "name": "任务调度器",
+      "category": "系统管理",
+      "merged_from": ["scheduler", "service_manager"],
+      "capabilities": [
+        "定时任务",
+        "Cron表达式",
+        "服务管理",
+        "任务重试"
+      ]
+    },
+    {
+      "id": "notification_center",
+      "name": "通知中心",
+      "category": "通信",
+      "merged_from": [
+        "email_sender",
+        "email_reader",
+        "notification_sender",
+        "webhook_sender",
+        "alert_manager"
+      ],
+      "capabilities": [
+        "邮件发送/接收",
+        "多渠道通知",
+        "Webhook发送",
+        "告警管理",
+        "消息聚合"
+      ]
+    },
+    {
+      "id": "image_editor",
+      "name": "图片编辑器",
+      "category": "图像处理",
+      "merged_from": [
+        "image_resizer",
+        "image_converter",
+        "image_compressor",
+        "watermark_adder",
+        "thumbnail_generator"
+      ],
+      "capabilities": [
+        "批量缩放",
+        "格式转换",
+        "压缩优化",
+        "水印添加",
+        "缩略图生成",
+        "批量处理"
+      ]
+    },
+    {
+      "id": "git_helper",
+      "name": "Git助手",
+      "category": "版本控制",
+      "merged_from": [
+        "git_commiter",
+        "branch_manager",
+        "conflict_resolver",
+        "changelog_generator"
+      ],
+      "capabilities": [
+        "智能提交",
+        "分支管理",
+        "冲突解决",
+        "变更日志",
+        "代码审查"
+      ]
+    },
+    {
+      "id": "release_manager",
+      "name": "发布管理器",
+      "category": "版本控制",
+      "merged_from": ["release_manager"],
+      "capabilities": [
+        "版本管理",
+        "标签创建",
+        "发布流程",
+        "回滚管理"
+      ]
+    },
+    {
+      "id": "test_runner",
+      "name": "测试运行器",
+      "category": "测试",
+      "merged_from": [
+        "unit_test_runner",
+        "integration_tester",
+        "api_tester",
+        "coverage_reporter"
+      ],
+      "capabilities": [
+        "单元测试",
+        "集成测试",
+        "API测试",
+        "覆盖率分析",
+        "测试报告"
+      ]
+    },
+    {
+      "id": "e2e_tester",
+      "name": "E2E测试器",
+      "category": "测试",
+      "merged_from": ["e2e_tester", "ui_tester"],
+      "capabilities": [
+        "端到端测试",
+        "UI测试",
+        "视觉回归",
+        "截图对比"
+      ]
+    },
+    {
+      "id": "load_tester",
+      "name": "负载测试器",
+      "category": "测试",
+      "merged_from": ["load_tester"],
+      "capabilities": [
+        "压力测试",
+        "性能测试",
+        "并发测试",
+        "性能报告"
+      ]
+    },
+    {
+      "id": "ml_assistant",
+      "name": "ML助手",
+      "category": "AI/ML",
+      "merged_from": [
+        "ml_data_preparer",
+        "model_trainer",
+        "model_evaluator"
+      ],
+      "capabilities": [
+        "数据准备",
+        "特征工程",
+        "模型训练",
+        "模型评估",
+        "超参数调优"
+      ]
+    },
+    {
+      "id": "ai_studio",
+      "name": "AI工作室",
+      "category": "AI/ML",
+      "merged_from": [
+        "prompt_optimizer",
+        "embedding_generator",
+        "rag_builder"
+      ],
+      "capabilities": [
+        "提示词优化",
+        "向量生成",
+        "RAG构建",
+        "知识库管理",
+        "LLM调用"
+      ]
+    },
+    {
+      "id": "security_scanner",
+      "name": "安全扫描器",
+      "category": "安全",
+      "merged_from": [
+        "secret_scanner",
+        "vulnerability_scanner",
+        "input_validator"
+      ],
+      "capabilities": [
+        "密钥扫描",
+        "漏洞扫描",
+        "输入验证",
+        "权限检查",
+        "安全报告"
+      ]
+    },
+    {
+      "id": "audit_logger",
+      "name": "审计日志器",
+      "category": "安全",
+      "merged_from": ["audit_logger", "permission_checker"],
+      "capabilities": [
+        "审计日志",
+        "权限检查",
+        "合规检查",
+        "日志查询"
+      ]
+    },
+    {
+      "id": "deploy_manager",
+      "name": "部署管理器",
+      "category": "DevOps",
+      "merged_from": [
+        "deploy_agent",
+        "docker_manager",
+        "rollback_agent",
+        "health_checker"
+      ],
+      "capabilities": [
+        "自动部署",
+        "Docker管理",
+        "健康检查",
+        "快速回滚",
+        "环境管理"
+      ]
+    },
+    {
+      "id": "ci_builder",
+      "name": "CI构建器",
+      "category": "DevOps",
+      "merged_from": ["ci_config_generator"],
+      "capabilities": [
+        "CI/CD配置",
+        "GitHub Actions",
+        "GitLab CI",
+        "Jenkins配置"
+      ]
+    },
+    {
+      "id": "project_tracker",
+      "name": "项目追踪器",
+      "category": "项目管理",
+      "merged_from": [
+        "task_tracker",
+        "time_tracker",
+        "goal_tracker"
+      ],
+      "capabilities": [
+        "任务管理",
+        "时间追踪",
+        "目标追踪",
+        "进度报告"
+      ]
+    },
+    {
+      "id": "doc_assistant",
+      "name": "文档助手",
+      "category": "项目管理",
+      "merged_from": [
+        "report_generator",
+        "note_organizer",
+        "meeting_scheduler"
+      ],
+      "capabilities": [
+        "报告生成",
+        "笔记整理",
+        "会议调度",
+        "知识库管理"
+      ]
+    },
+    {
+      "id": "text_analyzer",
+      "name": "文本分析器",
+      "category": "文本处理",
+      "merged_from": [
+        "text_summarizer",
+        "keyword_extractor",
+        "sentiment_analyzer",
+        "text_classifier"
+      ],
+      "capabilities": [
+        "文本摘要",
+        "关键词提取",
+        "情感分析",
+        "文本分类",
+        "主题分析"
+      ]
+    },
+    {
+      "id": "translator",
+      "name": "翻译助手",
+      "category": "文本处理",
+      "merged_from": ["translator", "plagiarism_checker", "readability_scorer"],
+      "capabilities": [
+        "多语言翻译",
+        "查重检测",
+        "可读性评分",
+        "术语管理"
+      ]
+    },
+    {
+      "id": "db_manager",
+      "name": "数据库管理器",
+      "category": "数据库",
+      "merged_from": [
+        "query_optimizer",
+        "migration_manager",
+        "backup_restorer"
+      ],
+      "capabilities": [
+        "查询优化",
+        "迁移管理",
+        "备份恢复",
+        "连接管理"
+      ]
+    },
+    {
+      "id": "data_seeder",
+      "name": "数据种子器",
+      "category": "数据库",
+      "merged_from": ["data_seed", "schema_comparator"],
+      "capabilities": [
+        "测试数据生成",
+        "数据填充",
+        "结构比较",
+        "差异同步"
+      ]
+    },
+    {
+      "id": "economy_news",
+      "name": "经济新闻",
+      "category": "新闻",
+      "merged_from": ["economy_news"],
+      "capabilities": [
+        "新闻抓取",
+        "新闻分析",
+        "报告生成"
+      ]
+    }
+  ],
+
+  "usage": {
+    "list_agents": "python main.py --list",
+    "run_agent": "python main.py --agent <agent_id> --operation <operation>",
+    "example": "python main.py --agent code_master --operation analyze --target ./src"
+  }
+}

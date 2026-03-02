@@ -1,0 +1,566 @@
+{
+  "total": 35,
+  "success": 35,
+  "failed": 0,
+  "duration": 7.853436999999999,
+  "results": [
+    {
+      "name": "CodeMasterAgent",
+      "agent_id": "code_master",
+      "success": true,
+      "error": null,
+      "details": [
+        "[OK] 智能体创建成功",
+        "  - ID: code_master",
+        "  - 描述: 全能代码分析、重构、格式化和搜索工具",
+        "  - 类型: custom",
+        "[OK] 工作流构建成功",
+        "[OK] 初始状态获取成功",
+        "[OK] 代码分析正常",
+        "  - 扫描文件: 4"
+      ],
+      "duration": 1.461152
+    },
+    {
+      "name": "DocGeneratorAgent",
+      "agent_id": "doc_generator",
+      "success": true,
+      "error": null,
+      "details": [
+        "[OK] 智能体创建成功",
+        "  - ID: doc_generator",
+        "  - 描述: 自动生成API文档、代码注释、README和架构文档",
+        "  - 类型: custom",
+        "[OK] 工作流构建成功",
+        "[OK] 初始状态获取成功",
+        "[OK] API文档生成正常"
+      ],
+      "duration": 0.025042
+    },
+    {
+      "name": "FileManagerAgent",
+      "agent_id": "file_manager",
+      "success": true,
+      "error": null,
+      "details": [
+        "[OK] 智能体创建成功",
+        "  - ID: file_manager",
+        "  - 描述: 统一的文件管理操作接口",
+        "  - 类型: custom",
+        "[OK] 工作流构建成功",
+        "[OK] 初始状态获取成功"
+      ],
+      "duration": 1.291352
+    },
+    {
+      "name": "FileConverterAgent",
+      "agent_id": "file_converter",
+      "success": true,
+      "error": null,
+      "details": [
+        "[OK] 智能体创建成功",
+        "  - ID: file_converter",
+        "  - 描述: 文件重命名和格式转换",
+        "  - 类型: custom",
+        "[OK] 工作流构建成功",
+        "[OK] 初始状态获取成功",
+        "[OK] 智能体响应正常"
+      ],
+      "duration": 0.01
+    },
+    {
+      "name": "DataProcessorAgent",
+      "agent_id": "data_processor",
+      "success": true,
+      "error": null,
+      "details": [
+        "[OK] 智能体创建成功",
+        "  - ID: data_processor",
+        "  - 描述: 数据处理和转换",
+        "  - 类型: custom",
+        "[OK] 工作流构建成功",
+        "[OK] 初始状态获取成功"
+      ],
+      "duration": 0.01298
+    },
+    {
+      "name": "DataValidatorAgent",
+      "agent_id": "data_validator",
+      "success": true,
+      "error": null,
+      "details": [
+        "[OK] 智能体创建成功",
+        "  - ID: data_validator",
+        "  - 描述: 数据验证和脱敏",
+        "  - 类型: custom",
+        "[OK] 工作流构建成功",
+        "[OK] 初始状态获取成功",
+        "[OK] 智能体响应正常"
+      ],
+      "duration": 0.009976
+    },
+    {
+      "name": "PDFToolsAgent",
+      "agent_id": "pdf_tools",
+      "success": true,
+      "error": null,
+      "details": [
+        "[OK] 智能体创建成功",
+        "  - ID: pdf_tools",
+        "  - 描述: 统一的PDF处理工具，支持合并、分割和提取",
+        "  - 类型: document_processor",
+        "[OK] 工作流构建成功",
+        "[OK] 初始状态获取成功",
+        "[OK] 智能体响应正常"
+      ],
+      "duration": 0.012003
+    },
+    {
+      "name": "DocConverterAgent",
+      "agent_id": "doc_converter",
+      "success": true,
+      "error": null,
+      "details": [
+        "[OK] 智能体创建成功",
+        "  - ID: doc_converter",
+        "  - 描述: 统一的文档转换工具，支持Word和Markdown格式",
+        "  - 类型: document_processor",
+        "[OK] 工作流构建成功",
+        "[OK] 初始状态获取成功",
+        "[OK] 智能体响应正常"
+      ],
+      "duration": 0.015999
+    },
+    {
+      "name": "WebAssistantAgent",
+      "agent_id": "web_assistant",
+      "success": true,
+      "error": null,
+      "details": [
+        "[OK] 智能体创建成功",
+        "  - ID: web_assistant",
+        "  - 描述: 统一的Web交互工具，支持多种Web操作",
+        "  - 类型: custom",
+        "[OK] 工作流构建成功",
+        "[OK] 初始状态获取成功",
+        "[OK] 智能体响应正常"
+      ],
+      "duration": 0.144605
+    },
+    {
+      "name": "SystemMonitorAgent",
+      "agent_id": "system_monitor",
+      "success": true,
+      "error": null,
+      "details": [
+        "[OK] 智能体创建成功",
+        "  - ID: system_monitor",
+        "  - 描述: 统一的系统监控工具，支持多种监控操作",
+        "  - 类型: custom",
+        "[OK] 工作流构建成功",
+        "[OK] 初始状态获取成功",
+        "[WARN] 系统资源监控返回非成功状态"
+      ],
+      "duration": 2.622241
+    },
+    {
+      "name": "LogAnalyzerAgent",
+      "agent_id": "log_analyzer",
+      "success": true,
+      "error": null,
+      "details": [
+        "[OK] 智能体创建成功",
+        "  - ID: log_analyzer",
+        "  - 描述: 统一的日志分析工具，支持日志解析、错误检测和统计分析",
+        "  - 类型: custom",
+        "[OK] 工作流构建成功",
+        "[OK] 初始状态获取成功",
+        "[OK] 智能体响应正常"
+      ],
+      "duration": 0.015044
+    },
+    {
+      "name": "TaskSchedulerAgent",
+      "agent_id": "task_scheduler",
+      "success": true,
+      "error": null,
+      "details": [
+        "[OK] 智能体创建成功",
+        "  - ID: task_scheduler",
+        "  - 描述: 统一的任务调度和服务管理工具，支持定时任务、Cron表达式和服务管理",
+        "  - 类型: custom",
+        "[OK] 工作流构建成功",
+        "[OK] 初始状态获取成功",
+        "[OK] 智能体响应正常"
+      ],
+      "duration": 0.013479
+    },
+    {
+      "name": "NotificationCenterAgent",
+      "agent_id": "notification_center",
+      "success": true,
+      "error": null,
+      "details": [
+        "[OK] 智能体创建成功",
+        "  - ID: notification_center",
+        "  - 描述: 统一的通知发送和管理中心，支持邮件、多渠道通知、Webhook和告警管理",
+        "  - 类型: custom",
+        "[OK] 工作流构建成功",
+        "[OK] 初始状态获取成功",
+        "[OK] 智能体响应正常"
+      ],
+      "duration": 0.242794
+    },
+    {
+      "name": "ImageEditorAgent",
+      "agent_id": "image_editor",
+      "success": true,
+      "error": null,
+      "details": [
+        "[OK] 智能体创建成功",
+        "  - ID: image_editor",
+        "  - 描述: 统一的图片处理工具，支持缩放、转换、压缩、水印和缩略图",
+        "  - 类型: custom",
+        "[OK] 工作流构建成功",
+        "[OK] 初始状态获取成功",
+        "[OK] 智能体响应正常"
+      ],
+      "duration": 0.091632
+    },
+    {
+      "name": "GitHelperAgent",
+      "agent_id": "git_helper",
+      "success": true,
+      "error": null,
+      "details": [
+        "[OK] 智能体创建成功",
+        "  - ID: git_helper",
+        "  - 描述: Git版本控制助手，支持提交、分支、冲突解决和变更日志",
+        "  - 类型: custom",
+        "[OK] 工作流构建成功",
+        "[OK] 初始状态获取成功"
+      ],
+      "duration": 0.022042
+    },
+    {
+      "name": "ReleaseManagerAgent",
+      "agent_id": "release_manager",
+      "success": true,
+      "error": null,
+      "details": [
+        "[OK] 智能体创建成功",
+        "  - ID: release_manager",
+        "  - 描述: 管理版本发布，包括版本号、标签和回滚",
+        "  - 类型: custom",
+        "[OK] 工作流构建成功",
+        "[OK] 初始状态获取成功",
+        "[OK] 智能体响应正常"
+      ],
+      "duration": 0.016956
+    },
+    {
+      "name": "TestRunnerAgent",
+      "agent_id": "test_runner",
+      "success": true,
+      "error": null,
+      "details": [
+        "[OK] 智能体创建成功",
+        "  - ID: test_runner",
+        "  - 描述: 运行单元测试、集成测试、API测试并分析覆盖率",
+        "  - 类型: custom",
+        "[OK] 工作流构建成功",
+        "[OK] 初始状态获取成功",
+        "[OK] 智能体响应正常"
+      ],
+      "duration": 0.192
+    },
+    {
+      "name": "E2ETesterAgent",
+      "agent_id": "e2e_tester",
+      "success": true,
+      "error": null,
+      "details": [
+        "[OK] 智能体创建成功",
+        "  - ID: e2e_tester",
+        "  - 描述: 运行端到端测试和UI测试",
+        "  - 类型: custom",
+        "[OK] 工作流构建成功",
+        "[OK] 初始状态获取成功",
+        "[OK] 智能体响应正常"
+      ],
+      "duration": 0.018043
+    },
+    {
+      "name": "LoadTesterAgent",
+      "agent_id": "load_tester",
+      "success": true,
+      "error": null,
+      "details": [
+        "[OK] 智能体创建成功",
+        "  - ID: load_tester",
+        "  - 描述: 运行压力测试和性能测试",
+        "  - 类型: custom",
+        "[OK] 工作流构建成功",
+        "[OK] 初始状态获取成功",
+        "[OK] 智能体响应正常"
+      ],
+      "duration": 0.017001
+    },
+    {
+      "name": "MLAssistantAgent",
+      "agent_id": "ml_assistant",
+      "success": true,
+      "error": null,
+      "details": [
+        "[OK] 智能体创建成功",
+        "  - ID: ml_assistant",
+        "  - 描述: 机器学习助手，负责数据准备、模型训练和评估",
+        "  - 类型: custom",
+        "[OK] 工作流构建成功",
+        "[OK] 初始状态获取成功",
+        "[OK] 智能体响应正常"
+      ],
+      "duration": 0.539894
+    },
+    {
+      "name": "AIStudioAgent",
+      "agent_id": "ai_studio",
+      "success": true,
+      "error": null,
+      "details": [
+        "[OK] 智能体创建成功",
+        "  - ID: ai_studio",
+        "  - 描述: AI工作室，负责提示词优化、向量生成和RAG构建",
+        "  - 类型: custom",
+        "[OK] 工作流构建成功",
+        "[OK] 初始状态获取成功",
+        "[OK] 智能体响应正常"
+      ],
+      "duration": 0.017997
+    },
+    {
+      "name": "SecurityScannerAgent",
+      "agent_id": "security_scanner",
+      "success": true,
+      "error": null,
+      "details": [
+        "[OK] 智能体创建成功",
+        "  - ID: security_scanner",
+        "  - 描述: 安全扫描器，负责密钥扫描、漏洞检测和输入验证",
+        "  - 类型: custom",
+        "[OK] 工作流构建成功",
+        "[OK] 初始状态获取成功",
+        "[OK] 智能体响应正常"
+      ],
+      "duration": 0.018046
+    },
+    {
+      "name": "AuditLoggerAgent",
+      "agent_id": "audit_logger",
+      "success": true,
+      "error": null,
+      "details": [
+        "[OK] 智能体创建成功",
+        "  - ID: audit_logger",
+        "  - 描述: 审计日志器，负责审计日志和权限检查",
+        "  - 类型: custom",
+        "[OK] 工作流构建成功",
+        "[OK] 初始状态获取成功",
+        "[OK] 智能体响应正常"
+      ],
+      "duration": 0.014968
+    },
+    {
+      "name": "DeployManagerAgent",
+      "agent_id": "deploy_manager",
+      "success": true,
+      "error": null,
+      "details": [
+        "[OK] 智能体创建成功",
+        "  - ID: deploy_manager",
+        "  - 描述: 自动化部署、Docker管理、健康检查和回滚",
+        "  - 类型: custom",
+        "[OK] 工作流构建成功",
+        "[OK] 初始状态获取成功",
+        "[OK] 智能体响应正常"
+      ],
+      "duration": 0.017021
+    },
+    {
+      "name": "CIBuilderAgent",
+      "agent_id": "ci_builder",
+      "success": true,
+      "error": null,
+      "details": [
+        "[OK] 智能体创建成功",
+        "  - ID: ci_builder",
+        "  - 描述: 生成CI/CD配置文件",
+        "  - 类型: custom",
+        "[OK] 工作流构建成功",
+        "[OK] 初始状态获取成功",
+        "[OK] 智能体响应正常"
+      ],
+      "duration": 0.015987
+    },
+    {
+      "name": "ProjectTrackerAgent",
+      "agent_id": "project_tracker",
+      "success": true,
+      "error": null,
+      "details": [
+        "[OK] 智能体创建成功",
+        "  - ID: project_tracker",
+        "  - 描述: 任务管理、时间追踪和目标追踪",
+        "  - 类型: custom",
+        "[OK] 工作流构建成功",
+        "[OK] 初始状态获取成功",
+        "[OK] 智能体响应正常"
+      ],
+      "duration": 0.017023
+    },
+    {
+      "name": "DocAssistantAgent",
+      "agent_id": "doc_assistant",
+      "success": true,
+      "error": null,
+      "details": [
+        "[OK] 智能体创建成功",
+        "  - ID: doc_assistant",
+        "  - 描述: 报告生成、笔记整理和会议调度",
+        "  - 类型: custom",
+        "[OK] 工作流构建成功",
+        "[OK] 初始状态获取成功",
+        "[OK] 智能体响应正常"
+      ],
+      "duration": 0.016
+    },
+    {
+      "name": "TextAnalyzerAgent",
+      "agent_id": "text_analyzer",
+      "success": true,
+      "error": null,
+      "details": [
+        "[OK] 智能体创建成功",
+        "  - ID: text_analyzer",
+        "  - 描述: 提供文本摘要、关键词提取、情感分析和分类功能",
+        "  - 类型: custom",
+        "[OK] 工作流构建成功",
+        "[OK] 初始状态获取成功",
+        "[OK] 文本分析正常"
+      ],
+      "duration": 0.021999
+    },
+    {
+      "name": "TranslatorAgent",
+      "agent_id": "translator",
+      "success": true,
+      "error": null,
+      "details": [
+        "[OK] 智能体创建成功",
+        "  - ID: translator",
+        "  - 描述: 提供翻译、查重和可读性分析功能",
+        "  - 类型: custom",
+        "[OK] 工作流构建成功",
+        "[OK] 初始状态获取成功",
+        "[OK] 可读性评分正常"
+      ],
+      "duration": 0.020004
+    },
+    {
+      "name": "DatabaseManagerAgent",
+      "agent_id": "db_manager",
+      "success": true,
+      "error": null,
+      "details": [
+        "[OK] 智能体创建成功",
+        "  - ID: db_manager",
+        "  - 描述: 提供查询优化、迁移管理和备份恢复功能",
+        "  - 类型: custom",
+        "[OK] 工作流构建成功",
+        "[OK] 初始状态获取成功",
+        "[OK] 智能体响应正常"
+      ],
+      "duration": 0.032551
+    },
+    {
+      "name": "DataSeederAgent",
+      "agent_id": "data_seeder",
+      "success": true,
+      "error": null,
+      "details": [
+        "[OK] 智能体创建成功",
+        "  - ID: data_seeder",
+        "  - 描述: 提供测试数据生成和数据库结构比较功能",
+        "  - 类型: custom",
+        "[OK] 工作流构建成功",
+        "[OK] 初始状态获取成功",
+        "[OK] 智能体响应正常"
+      ],
+      "duration": 0.024043
+    },
+    {
+      "name": "EconomyNewsAgent",
+      "agent_id": "economy_news",
+      "success": true,
+      "error": null,
+      "details": [
+        "[OK] 智能体创建成功",
+        "  - ID: economy_news",
+        "  - 描述: 抓取、分析经济新闻并生成报告",
+        "  - 类型: news_analyzer",
+        "[OK] 工作流构建成功",
+        "[OK] 初始状态获取成功",
+        "[OK] 智能体响应正常"
+      ],
+      "duration": 0.806563
+    },
+    {
+      "name": "CodeReviewerAgent",
+      "agent_id": "code_reviewer",
+      "success": true,
+      "error": null,
+      "details": [
+        "[OK] 智能体创建成功",
+        "  - ID: code_reviewer",
+        "  - 描述: 分析代码质量、安全性和性能问题",
+        "  - 类型: custom",
+        "[OK] 工作流构建成功",
+        "[OK] 初始状态获取成功",
+        "[OK] 代码审查正常"
+      ],
+      "duration": 0.019003
+    },
+    {
+      "name": "TestGeneratorAgent",
+      "agent_id": "test_generator",
+      "success": true,
+      "error": null,
+      "details": [
+        "[OK] 智能体创建成功",
+        "  - ID: test_generator",
+        "  - 描述: 自动生成单元测试用例",
+        "  - 类型: custom",
+        "[OK] 工作流构建成功",
+        "[OK] 初始状态获取成功",
+        "[OK] 测试生成正常 (状态: error)"
+      ],
+      "duration": 0.023996
+    },
+    {
+      "name": "FileSearchAgent",
+      "agent_id": "file_search",
+      "success": true,
+      "error": null,
+      "details": [
+        "[OK] 智能体创建成功",
+        "  - ID: file_search",
+        "  - 描述: 搜索文件和代码内容",
+        "  - 类型: custom",
+        "[OK] 工作流构建成功",
+        "[OK] 初始状态获取成功",
+        "[OK] 文件搜索正常 (找到 0 个结果)"
+      ],
+      "duration": 0.014001
+    }
+  ]
+}
