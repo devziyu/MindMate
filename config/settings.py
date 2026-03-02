@@ -4,11 +4,20 @@
 """
 import os
 from pydantic_settings import BaseSettings
+from pydantic import ConfigDict, computed_field
 from typing import Optional
 from pathlib import Path
 
 class Settings(BaseSettings):
     """应用配置"""
+
+    # Pydantic V2 配置
+    model_config = ConfigDict(
+        env_file=".env",
+        env_file_encoding="utf-8",
+        case_sensitive=False,
+        extra="ignore"
+    )
 
     # OpenAI 配置
     openai_api_key: str = os.environ.get("GUIJILIUDONG_AUTH_TOKEN", "")
@@ -73,11 +82,6 @@ class Settings(BaseSettings):
     # 日志配置
     log_level: str = "INFO"
     log_file: str = "./logs/mindmate.log"
-
-    class Config:
-        env_file = ".env"
-        env_file_encoding = "utf-8"
-        case_sensitive = False
 
     @property
     def output_path(self) -> Path:

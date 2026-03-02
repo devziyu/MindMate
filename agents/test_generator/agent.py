@@ -3,6 +3,9 @@
 
 自动为代码生成测试用例，类似 Claude Code 的测试生成功能。
 """
+# 防止 pytest 将此模块中的类识别为测试类
+__test__ = False
+
 from typing import Dict, Any, List, Optional, TypedDict
 from datetime import datetime
 from pathlib import Path
