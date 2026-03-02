@@ -72,7 +72,7 @@ async def generate_summary_node(state: EconomyNewsState) -> EconomyNewsState:
     print("正在生成整体摘要...")
 
     try:
-        summary_result = llm_client.generate_summary(analyses)
+        summary_result = await llm_client.generate_summary(analyses)
         state["report_data"] = {
             "date": datetime.now().strftime("%Y-%m-%d"),
             "total_count": len(analyses),
